@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Contraseñas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-color: #1e293b;
+            --text-color: #e2e8f0;
+            --primary-color: #00b894;
+            --secondary-color: #ff6b6b;
+            --border-radius: 12px;
+            --box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .password-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #1a324a;
+            border-radius: var(--border-radius);
+            margin-bottom: 25px;
+            position: relative;
+            padding: 5px;
+        }
+
+        #password-output {
+            flex-grow: 1;
+            padding: 15px;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            background: none;
+            border: none;
+            outline: none;
+            text-align: center;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            cursor: text;
+        }
+        
+        #password-output::placeholder {
+            color: #888;
+        }
+
+        .copy-btn {
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border: none;
+            padding: 15px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+
+        .copy-btn:hover {
+            background-color: #008c72;
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.4);
+        }
+
+        .copy-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .copy-feedback {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: #4CAF50;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            pointer-events: none;
+        }
+
+        .copy-feedback.show {
+            opacity: 1;
+        }
+
+        .section {
+            margin-bottom: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .length-value {
+            color: var(--primary-color);
+            font-size: 1.1rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            background: #1a324a;
+            outline: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 184, 148, 0.4);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(0, 184, 148, 0.4);
+            transition: background-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: #008c72;
+            box-shadow: 0 0 15px rgba(0, 184, 148, 0.6);
+        }
+        
+        input[type="range"]::-moz-range-thumb:hover {
+            background: #008c72;
+            box-shadow: 0 0 15px rgba(0, 184, 148, 0.6);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            background-color: #1a324a;
+            padding: 14px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease;
+        }
+        
+        .checkbox-container:hover {
+            background-color: #263e5d;
+            transform: translateY(-2px);
+        }
+        
+        .checkbox-container input {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--primary-color);
+            border-radius: 6px;
+            margin-right: 12px;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .checkbox-container input:checked {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .checkbox-container input:checked::after {
+            content: '✔';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: var(--bg-color);
+            font-size: 14px;
+            font-weight: bold;
+        }
+        
+        .checkbox-container span {
+            font-size: 1rem;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary-color);
+            color: var(--bg-color);
+            border: none;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+            margin-top: 25px;
+            box-shadow: 0 4px 15px rgba(0, 184, 148, 0.3);
+        }
+        
+        .generate-btn:hover {
+            background-color: #008c72;
+            box-shadow: 0 6px 20px rgba(0, 184, 148, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(2px);
+        }
+
+        .error-message {
+            color: var(--secondary-color);
+            margin-top: -10px;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .error-message.show {
+            opacity: 1;
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            #password-output {
+                font-size: 1rem;
+            }
+            .copy-btn {
+                padding: 12px 16px;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .checkbox-container {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Generador de Contraseñas</h1>
+
+        <div class="password-display">
+            <input type="text" id="password-output" placeholder="Haz clic en Generar" readonly>
+            <button class="copy-btn" id="copy-btn">Copiar</button>
+            <div id="copy-feedback" class="copy-feedback">¡Copiado!</div>
+        </div>
+        
+        <div class="section">
+            <div class="section-header">
+                <span>Longitud de la Contraseña</span>
+                <span class="length-value" id="length-value">12</span>
+            </div>
+            <input type="range" id="length-slider" min="6" max="30" value="12">
+        </div>
+
+        <div class="section">
+            <div class="section-header">
+                <span>Opciones de Caracteres</span>
+            </div>
+            <div class="options-grid">
+                <label class="checkbox-container">
+                    <input type="checkbox" id="uppercase-check" checked>
+                    <span>Mayúsculas (A-Z)</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="lowercase-check" checked>
+                    <span>Minúsculas (a-z)</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="numbers-check" checked>
+                    <span>Números (0-9)</span>
+                </label>
+                <label class="checkbox-container">
+                    <input type="checkbox" id="symbols-check">
+                    <span>Símbolos (!@#$)</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="error-message" id="error-message">
+            Selecciona al menos un tipo de caracter.
+        </div>
+
+        <button class="generate-btn" id="generate-btn">Generar Contraseña</button>
+    </div>
+
+    <script>
+        // Referencias a los elementos del DOM
+        const passwordOutput = document.getElementById('password-output');
+        const lengthSlider = document.getElementById('length-slider');
+        const lengthValueSpan = document.getElementById('length-value');
+        const uppercaseCheck = document.getElementById('uppercase-check');
+        const lowercaseCheck = document.getElementById('lowercase-check');
+        const numbersCheck = document.getElementById('numbers-check');
+        const symbolsCheck = document.getElementById('symbols-check');
+        const generateBtn = document.getElementById('generate-btn');
+        const copyBtn = document.getElementById('copy-btn');
+        const copyFeedback = document.getElementById('copy-feedback');
+        const errorMessage = document.getElementById('error-message');
+
+        // Conjuntos de caracteres
+        const uppercaseChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const lowercaseChars = 'abcdefghijklmnopqrstuvwxyz';
+        const numberChars = '0123456789';
+        const symbolChars = '!@#$%^&*()_+~`|}{[]:;?><,./-=';
+
+        // Función para generar la contraseña
+        function generatePassword() {
+            let characterPool = '';
+            let password = '';
+            const passwordLength = lengthSlider.value;
+
+            // Construir el conjunto de caracteres basado en las opciones seleccionadas
+            if (uppercaseCheck.checked) characterPool += uppercaseChars;
+            if (lowercaseCheck.checked) characterPool += lowercaseChars;
+            if (numbersCheck.checked) characterPool += numberChars;
+            if (symbolsCheck.checked) characterPool += symbolChars;
+
+            // Validar que al menos una opción esté seleccionada
+            if (characterPool.length === 0) {
+                showError();
+                return;
+            }
+            hideError();
+
+            // Generar la contraseña aleatoria
+            for (let i = 0; i < passwordLength; i++) {
+                const randomIndex = Math.floor(Math.random() * characterPool.length);
+                password += characterPool[randomIndex];
+            }
+
+            // Mostrar la contraseña generada
+            passwordOutput.value = password;
+        }
+        
+        // Función para copiar la contraseña
+        function copyPassword() {
+            if (passwordOutput.value) {
+                // Usar la API de Clipboard (preferida)
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(passwordOutput.value)
+                        .then(() => {
+                            showCopyFeedback();
+                        })
+                        .catch(err => {
+                            console.error('Error al copiar al portapapeles:', err);
+                            // Fallback en caso de fallo
+                            fallbackCopy();
+                        });
+                } else {
+                    // Fallback para navegadores antiguos
+                    fallbackCopy();
+                }
+            }
+        }
+        
+        function fallbackCopy() {
+            // Seleccionar el texto del input
+            passwordOutput.select();
+            passwordOutput.setSelectionRange(0, 99999); // Para dispositivos móviles
+            try {
+                // Usar document.execCommand para copiar
+                document.execCommand('copy');
+                showCopyFeedback();
+            } catch (err) {
+                console.error('No se pudo copiar el texto, fallo en el fallback:', err);
+            }
+        }
+
+        // Muestra el mensaje de éxito al copiar
+        function showCopyFeedback() {
+            copyFeedback.classList.add('show');
+            setTimeout(() => {
+                copyFeedback.classList.remove('show');
+            }, 1500);
+        }
+
+        // Muestra el mensaje de error si no hay opciones seleccionadas
+        function showError() {
+            errorMessage.classList.add('show');
+        }
+        
+        // Oculta el mensaje de error
+        function hideError() {
+            errorMessage.classList.remove('show');
+        }
+
+        // Event Listeners
+        generateBtn.addEventListener('click', generatePassword);
+        copyBtn.addEventListener('click', copyPassword);
+        
+        // Sincronizar el valor del slider con el span
+        lengthSlider.addEventListener('input', () => {
+            lengthValueSpan.textContent = lengthSlider.value;
+        });
+
+        // Generar una contraseña inicial al cargar la página
+        generatePassword();
+    </script>
+
+</body>
+</html>
